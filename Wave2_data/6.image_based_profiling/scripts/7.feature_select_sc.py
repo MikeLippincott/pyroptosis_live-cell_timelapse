@@ -123,7 +123,7 @@ norm_profiles_path_list = natsort.natsorted(
 print(f"Found {len(norm_profiles_path_list)} normalized profiles for {plate_name}")
 
 
-# In[ ]:
+# In[7]:
 
 
 # load in the the control well_fovs as a pandas dataframe
@@ -162,9 +162,10 @@ for sc_split in tqdm.tqdm(train_test_split_path_list):
 well_fov_profile_and_split_dict
 
 
-# In[ ]:
+# In[8]:
 
 
+samples_in_train = 0
 train_df_list = []
 for well_fov, profile_path, train_test_split_path, fs_output_path in tqdm.tqdm(
     zip(
@@ -181,17 +182,33 @@ for well_fov, profile_path, train_test_split_path, fs_output_path in tqdm.tqdm(
     test_indices = splits_df.loc[splits_df["train_test_split"] == "test", "index"]
     profile_df.reset_index(inplace=True, drop=False)
     train_df = profile_df.loc[profile_df["index"].isin(train_indices)]
-    if profile_df.shape[0] != train_df.shape[0] + len(test_indices):
-        raise ValueError("Train and test split does not match the original dataframe")
+    original_train_size = train_df.shape[0]
+    # subsample to be able to run feature selection properly
+    n = 3000
+    stratify_by = ["Metadata_Time"]
+    if original_train_size > n:
+        n_tp = train_df["Metadata_Time"].nunique()
+        n_per_tp = max(1, n // n_tp)
+
+        train_df = (
+            train_df.sample(frac=1, random_state=0)
+            .groupby("Metadata_Time")
+            .head(n_per_tp)
+        )
+    print(
+        f"Original train size for well {well_fov}: {original_train_size} - Subsampled train size: {train_df.shape[0]}"
+    )
+
+    samples_in_train += train_df.shape[0]
+
     train_df_list.append(train_df)
 train_df = pd.concat(train_df_list, ignore_index=True)
 print(f"Loaded in {train_df.shape[0]} rows to feature select on for {plate_name}")
-print(
-    f"Initially found {len([x for x in train_df.columns if not x.startswith('Metadata_')])} feature columns in the training data for {plate_name}"
-)
+print(f"Total samples in train across all wells: {samples_in_train}")
+# print(f"Initially found {len([x for x in train_df.columns if not x.startswith('Metadata_')])} feature columns in the training data for {plate_name}")
 
 
-# In[ ]:
+# In[9]:
 
 
 # apply the feature selection to the training dataframe
@@ -213,7 +230,7 @@ with open(feature_select_cols_path, "w") as f:
     json.dump(feature_selected_cols.tolist(), f)
 
 
-# In[ ]:
+# In[10]:
 
 
 # apply the feature selection to all dataframes

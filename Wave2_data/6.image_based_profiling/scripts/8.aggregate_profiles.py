@@ -193,70 +193,75 @@ consensus_strata = [
 
 # ## Normalized profile agg and consensus profile generation
 
-# In[ ]:
+# In[7]:
 
 
-agg_output_dict = {
-    "well_fov": [],
-    "agg": [],
-    "consensus": [],
-}
-for norm_profile_path in tqdm.tqdm(
-    norm_profiles_path_list, leave=False, total=len(norm_profiles_path_list)
-):
-    well_fov = norm_profile_path.stem.replace("_normalized", "")
-    agg_output_dict["well_fov"].append(well_fov)
-    agg_df = agg_calls(profile_path=norm_profile_path, strata=agg_strata)
-    consensus_df = agg_calls(profile_path=norm_profile_path, strata=consensus_strata)
-    print(
-        f"Shape of agg_df: {agg_df.shape}, Shape of consensus_df: {consensus_df.shape}"
-    )
-    agg_output_dict["agg"].append(agg_df)
-    agg_output_dict["consensus"].append(consensus_df)
-agg_norm_all_df = pd.concat(agg_output_dict["agg"], ignore_index=True)
-consensus_norm_all_df = pd.concat(agg_output_dict["consensus"], ignore_index=True)
-print(agg_norm_all_df.shape)
-print(consensus_norm_all_df.shape)
-for df in (agg_norm_all_df, consensus_norm_all_df):
-    df["Metadata_Time"] = pd.to_numeric(df["Metadata_Time"], errors="coerce")
-    df["Metadata_Time"] = df["Metadata_Time"].astype("float64").astype("int16")
+if norm_agg_profiles_path.exists() and norm_consensus_profiles_path.exists():
+    print("Aggregated and consensus normalized profiles already exist.")
+else:
+    agg_output_dict = {
+        "well_fov": [],
+        "agg": [],
+        "consensus": [],
+    }
+    for norm_profile_path in tqdm.tqdm(
+        norm_profiles_path_list, leave=False, total=len(norm_profiles_path_list)
+    ):
+        well_fov = norm_profile_path.stem.replace("_normalized", "")
+        agg_output_dict["well_fov"].append(well_fov)
+        agg_df = agg_calls(profile_path=norm_profile_path, strata=agg_strata)
+        consensus_df = agg_calls(
+            profile_path=norm_profile_path, strata=consensus_strata
+        )
+        agg_output_dict["agg"].append(agg_df)
+        agg_output_dict["consensus"].append(consensus_df)
+    agg_norm_all_df = pd.concat(agg_output_dict["agg"], ignore_index=True)
+    consensus_norm_all_df = pd.concat(agg_output_dict["consensus"], ignore_index=True)
+    print(agg_norm_all_df.shape)
+    print(consensus_norm_all_df.shape)
+    for df in (agg_norm_all_df, consensus_norm_all_df):
+        df["Metadata_Time"] = pd.to_numeric(df["Metadata_Time"], errors="coerce")
+        df["Metadata_Time"] = df["Metadata_Time"].astype("float64").astype("int16")
 
-agg_norm_all_df.to_parquet(norm_agg_profiles_path, index=False)
-consensus_norm_all_df.to_parquet(norm_consensus_profiles_path, index=False)
+    agg_norm_all_df.to_parquet(norm_agg_profiles_path, index=False)
+    consensus_norm_all_df.to_parquet(norm_consensus_profiles_path, index=False)
 
-# clean up a bit
-# not that it matters because del and gc in python
-# is essentially fake
-# but this makes me feel better
-# kind of like recycling plastics...
-del agg_output_dict, agg_norm_all_df, consensus_norm_all_df
+    # clean up a bit
+    # not that it matters because del and gc in python
+    # is essentially fake
+    # but this makes me feel better
+    # kind of like recycling plastics...
+    del agg_output_dict, agg_norm_all_df, consensus_norm_all_df
 
 
 # ## Feature selection profile agg and consensus profile generation
 
-# In[ ]:
+# In[8]:
 
 
-agg_output_dict = {
-    "well_fov": [],
-    "agg": [],
-    "consensus": [],
-}
-for fs_profile_path in tqdm.tqdm(
-    fs_profiles_path_list, leave=False, total=len(fs_profiles_path_list)
-):
-    well_fov = fs_profile_path.stem.replace("_normalized", "")
-    agg_output_dict["well_fov"].append(well_fov)
-    agg_df = agg_calls(profile_path=fs_profile_path, strata=agg_strata)
-    consensus_df = agg_calls(profile_path=fs_profile_path, strata=consensus_strata)
-    agg_output_dict["agg"].append(agg_df)
-    agg_output_dict["consensus"].append(consensus_df)
-agg_fs_all_df = pd.concat(agg_output_dict["agg"], ignore_index=True)
-consensus_all_df = pd.concat(agg_output_dict["consensus"], ignore_index=True)
-print(agg_fs_all_df.shape)
-print(consensus_all_df.shape)
-for df in (agg_norm_all_df, consensus_norm_all_df):
-    df["Metadata_Time"] = pd.to_numeric(df["Metadata_Time"], errors="coerce")
-    df["Metadata_Time"] = df["Metadata_Time"].astype("float64").astype("int16")
-agg_fs_all_df.to_parquet(fs_agg_profiles_path, index=False)
-consensus_all_df.to_parquet(fs_consensus_profiles_path, index=False)
+if fs_agg_profiles_path.exists() and fs_consensus_profiles_path.exists():
+    print("Aggregated and consensus feature selected profiles already exist.")
+else:
+    agg_output_dict = {
+        "well_fov": [],
+        "agg": [],
+        "consensus": [],
+    }
+    for fs_profile_path in tqdm.tqdm(
+        fs_profiles_path_list, leave=False, total=len(fs_profiles_path_list)
+    ):
+        well_fov = fs_profile_path.stem.replace("_normalized", "")
+        agg_output_dict["well_fov"].append(well_fov)
+        agg_df = agg_calls(profile_path=fs_profile_path, strata=agg_strata)
+        consensus_df = agg_calls(profile_path=fs_profile_path, strata=consensus_strata)
+        agg_output_dict["agg"].append(agg_df)
+        agg_output_dict["consensus"].append(consensus_df)
+    agg_fs_all_df = pd.concat(agg_output_dict["agg"], ignore_index=True)
+    consensus_all_df = pd.concat(agg_output_dict["consensus"], ignore_index=True)
+    print(agg_fs_all_df.shape)
+    print(consensus_all_df.shape)
+    for df in (agg_fs_all_df, consensus_all_df):
+        df["Metadata_Time"] = pd.to_numeric(df["Metadata_Time"], errors="coerce")
+        df["Metadata_Time"] = df["Metadata_Time"].astype("float64").astype("int16")
+    agg_fs_all_df.to_parquet(fs_agg_profiles_path, index=False)
+    consensus_all_df.to_parquet(fs_consensus_profiles_path, index=False)

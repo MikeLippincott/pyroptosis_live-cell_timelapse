@@ -49,5 +49,3 @@ else
     # do nothing, we are already using the local .venv
     echo "Using local .venv for $system system"
 fi
-
-

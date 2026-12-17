@@ -165,6 +165,9 @@ plot_intensity_profiles <- function(df, compartment, channels, stat, stat_label,
         )
 }
 
+width <- 17
+height <- 16
+ncol <- 4
 options(repr.plot.width = width, repr.plot.height = height)
 
 max_intensity_plot <- plot_intensity_profiles(

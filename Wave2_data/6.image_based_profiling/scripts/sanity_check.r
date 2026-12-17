@@ -32,23 +32,31 @@ if (dir.exists(bandicoot_mount_path)) {
 }
 image_base_dir <- file.path(image_base_dir, "processed_data")
 
-norm_agg_profiles_path <- file.path(
-    image_base_dir, "12.aggregate_profiles", plate_name,
-    "aggregate_profiles_from_normalized.parquet"
+norm_agg_profiles_path < -file.path(
+    image_base_dir,
+    "12.aggregate_profiles",
+    plate_name,
+    "aggregate_profiles_from_normalized.parquet",
 )
-norm_consensus_profiles_path <- file.path(
-    image_base_dir, "12.aggregate_profiles", plate_name,
-    "consensus_profiles_from_normalized.parquet"
+norm_consensus_profiles_path < -file.path(
+    image_base_dir,
+    "12.aggregate_profiles",
+    plate_name,
+    "consensus_profiles_from_normalized.parquet",
 )
-fs_agg_profiles_path <- file.path(
-    image_base_dir, "12.aggregate_profiles", plate_name,
-    "aggregate_profiles_from_feature_selected.parquet"
+fs_agg_profiles_path < -file.path(
+    image_base_dir,
+    "12.aggregate_profiles",
+    plate_name,
+    "aggregate_profiles_from_feature_selected.parquet",
 )
-fs_consensus_profiles_path <- file.path(
-    image_base_dir, "12.aggregate_profiles", plate_name,
-    "consensus_profiles_from_feature_selected.parquet"
+fs_consensus_profiles_path < -file.path(
+    image_base_dir,
+    "12.aggregate_profiles",
+    plate_name,
+    "consensus_profiles_from_feature_selected.parquet",
 )
-dir.create(dirname(norm_agg_profiles_path), recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(norm_agg_profiles_path), recursive=TRUE, showWarnings=FALSE)
 
 norm_agg_df <- arrow::read_parquet(norm_agg_profiles_path)
 

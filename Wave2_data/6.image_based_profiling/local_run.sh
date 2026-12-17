@@ -20,5 +20,3 @@ python "$scripts_path"/5.create_splits.py --plate_name "plate_2"
 python "$scripts_path"/6.normalize_sc.py --plate_name "plate_2"
 python "$scripts_path"/7.feature_select_sc.py --plate_name "plate_2"
 python "$scripts_path"/8.aggregate_profiles.py --plate_name "plate_2"
-
-
